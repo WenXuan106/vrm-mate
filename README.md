@@ -18,13 +18,33 @@ in follow-up messages) can build out further.
 - No physics simulation loop — idle motion is one cheap `sin()` wave, not a
   running physics engine.
 
+## Jiggle physics (NEW)
+`SpringBoneSystem.kt` reads the VRM spring bone extension straight out of the
+`.vrm` file (supports both VRM 0.x `secondaryAnimation.boneGroups` and VRM 1.0
+`VRMC_springBone`), matches each chain's bone names to Filament's loaded
+entities, and simulates them every frame with a verlet-style integrator:
+inertia + stiffness pulling back to rest pose + drag damping + gravity, with
+a rigid-length constraint per segment. Hair, ribbons, skirts etc. that the
+model's creator rigged with spring bones should now sway and jiggle.
+
+Known simplifications in this implementation:
+- **No collider support.** VRM lets you define capsules/spheres (e.g. the
+  body) that spring bones should bounce off of — not implemented, so hair
+  can clip through the body in extreme poses.
+- VRM 1.0 allows per-joint stiffness/drag/gravity overrides within one
+  chain; this uses the first joint's values for the whole chain.
+- The chain's tip bone has no real "child" node, so it gets a synthetic
+  target extrapolated from its own rest offset — a common approximation,
+  not a spec-exact one.
+- If a model's bones in the spring bone data are unnamed in the glTF node
+  list, those chains can't be matched and will silently do nothing (no
+  crash, just no jiggle on that chain).
+
 ## Known limitations (read before judging the visuals)
 - **No toon shading.** VRM models are normally shaded with the "MToon"
   anime-style shader. Filament doesn't know about it, so the model renders
   with standard PBR (photorealistic-style) materials instead — it'll look
   more "plastic 3D" than "anime" until a custom shader is added.
-- **No spring-bone physics.** Hair/skirt/accessory jiggle physics (a VRM
-  extension) isn't implemented — those parts will be rigid.
 - **No blink/expression blendshapes wired up yet** — only a translate/scale
   "bounce" reaction is implemented.
 - Filament's exact API can shift between versions; if `1.51.5` fails to
@@ -50,5 +70,6 @@ in follow-up messages) can build out further.
 File map:
 - `app/src/main/java/com/example/vrmmate/MainActivity.kt` — setup screen
 - `app/src/main/java/com/example/vrmmate/OverlayService.kt` — the floating renderer
+- `app/src/main/java/com/example/vrmmate/SpringBoneSystem.kt` — jiggle physics
 - `app/build.gradle.kts` — dependencies (Filament)
 - `app/src/main/AndroidManifest.xml` — permissions

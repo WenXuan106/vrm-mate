@@ -56,11 +56,13 @@ class OverlayService : Service() {
     private lateinit var assetLoader: AssetLoader
     private lateinit var resourceLoader: ResourceLoader
     private var modelAsset: FilamentAsset? = null
+    private var springBones = SpringBoneSystem.parse(ByteArray(0)) // replaced on model load
 
     private val handler = Handler(Looper.getMainLooper())
     private var isScreenOn = true
     private var frameMillis = IDLE_FRAME_MS
     private var bounceEndTime = 0L
+    private var lastFrameNanos = 0L
 
     private var dragStartX = 0f
     private var dragStartY = 0f
@@ -215,9 +217,15 @@ class OverlayService : Service() {
     private val frameLoop = object : Runnable {
         override fun run() {
             if (isScreenOn) {
+                val now = System.nanoTime()
+                // Clamp dt so a pause (e.g. screen was off) can't make physics jump/explode.
+                val dt = if (lastFrameNanos == 0L) 1f / 30f
+                    else ((now - lastFrameNanos) / 1_000_000_000f).coerceIn(0f, 0.1f)
+                lastFrameNanos = now
+
                 val t = System.currentTimeMillis() / 1000.0
+                val tm = engine.transformManager
                 modelAsset?.let { asset ->
-                    val tm = engine.transformManager
                     val root = tm.getInstance(asset.root)
                     val scale = if (System.currentTimeMillis() < bounceEndTime) 1.15f else 1.0f
                     val bob = (sin(t) * 0.02).toFloat()
@@ -230,6 +238,9 @@ class OverlayService : Service() {
                         )
                     )
                 }
+                // Jiggle physics for hair/cloth spring bone chains, if the model has any.
+                springBones.update(tm, dt)
+
                 val sc = swapChain
                 if (uiHelper.isReadyToRender && sc != null) {
                     if (renderer.beginFrame(sc, System.nanoTime())) {
@@ -253,6 +264,10 @@ class OverlayService : Service() {
             asset.releaseSourceData()
             scene.addEntities(asset.entities)
             modelAsset = asset
+
+            // Parse + bind the VRM's spring bone chains (hair/cloth jiggle), if any.
+            springBones = SpringBoneSystem.parse(bytes)
+            springBones.bind(asset, engine.transformManager)
         } catch (e: Exception) {
             e.printStackTrace()
         }
