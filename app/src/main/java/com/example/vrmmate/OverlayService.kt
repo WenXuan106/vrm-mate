@@ -255,7 +255,8 @@ class OverlayService : Service() {
 
     private fun loadModel(uri: Uri) {
         try {
-            val bytes = contentResolver.openInputStream(uri)?.readBytes() ?: return
+            // Converts OBJ/STL into an in-memory GLB if needed; passes VRM/GLB through untouched.
+            val bytes = ModelImporter.toGlb(this, uri) ?: return
             val buffer = ByteBuffer.allocateDirect(bytes.size).put(bytes)
             buffer.rewind()
             modelAsset?.let { assetLoader.destroyAsset(it) }

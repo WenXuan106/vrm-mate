@@ -45,13 +45,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         statusText = TextView(this).apply {
-            text = "1) Pick a .vrm file\n2) Allow overlay\n3) Start mate"
+            text = "1) Pick a .vrm/.glb/.obj/.stl file\n2) Allow overlay\n3) Start mate"
             textSize = 16f
         }
         root.addView(statusText)
 
         root.addView(Button(this).apply {
-            text = "1. Pick .vrm file"
+            text = "1. Pick 3D model file"
             setOnClickListener { pickVrmLauncher.launch(arrayOf("*/*")) }
         })
 
