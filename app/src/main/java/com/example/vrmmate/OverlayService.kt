@@ -70,6 +70,8 @@ class OverlayService : Service() {
     private var paramsStartY = 0
     private var didDrag = false
 
+    private lateinit var companionVoice: CompanionVoice
+
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
@@ -97,6 +99,16 @@ class OverlayService : Service() {
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         setupOverlayWindow()
         setupFilament()
+
+        // Riko-style "the mate talks back" — see CompanionVoice.kt for scope/limits.
+        companionVoice = CompanionVoice(
+            context = this,
+            windowManager = windowManager,
+            handler = handler,
+            anchorPosition = { layoutParams.x to layoutParams.y },
+            isScreenOn = { isScreenOn }
+        )
+        companionVoice.start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -158,6 +170,7 @@ class OverlayService : Service() {
                     layoutParams.x = paramsStartX + dx
                     layoutParams.y = paramsStartY + dy
                     windowManager.updateViewLayout(overlayView, layoutParams)
+                    companionVoice.followAnchor()
                     true
                 }
                 MotionEvent.ACTION_UP -> {
@@ -172,11 +185,10 @@ class OverlayService : Service() {
         windowManager.addView(overlayView, layoutParams)
     }
 
-    /** Tap reaction. Hook a SoundPool sound here if you add an audio file
-     *  under res/raw (e.g. R.raw.tap) — left out so no placeholder audio
-     *  asset ships with the scaffold. */
+    /** Tap reaction: visual bounce + a spoken/bubble line via CompanionVoice. */
     private fun onTapped() {
         bounceEndTime = System.currentTimeMillis() + 300
+        companionVoice.onTap()
     }
 
     private fun setupFilament() {
@@ -276,6 +288,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        companionVoice.destroy()
         try {
             unregisterReceiver(screenReceiver)
         } catch (_: Exception) {

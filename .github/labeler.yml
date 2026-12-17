@@ -1,0 +1,11 @@
+# Minimal config so the Labeler workflow (.github/workflows/label.yml) has
+# something to match against instead of failing with a missing-config error.
+app:
+  - changed-files:
+      - any-glob-to-any-file: 'app/**'
+docs:
+  - changed-files:
+      - any-glob-to-any-file: '*.md'
+ci:
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'

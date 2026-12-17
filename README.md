@@ -47,6 +47,26 @@ large mesh (hundreds of thousands of triangles) will use noticeably more
 memory than an optimized glTF of the same model — fine for typical
 character-sized models, worth knowing for huge scans.
 
+## It talks back now (inspired by Project Riko)
+Taking inspiration from [rayenfeng/riko_project](https://github.com/rayenfeng/riko_project)
+(MIT-licensed) — a desktop VRM companion that reacts and chats instead of
+just sitting there. `CompanionVoice.kt` adds a lightweight, fully offline
+version of that idea:
+- Tap the mate → a speech bubble shows a short line, spoken aloud via
+  Android's built-in `TextToSpeech` (no API key, no network, no cost).
+- Occasional unprompted "idle chirps" (roughly every 3–7 minutes, and even
+  then only part of the time) while the screen is on, so it feels a little
+  alive without being chatty or hurting battery.
+- The bubble follows the mate while you drag it around.
+
+**What this is NOT** — Riko's real feature is an LLM-driven conversation
+with proper voice synthesis; this version uses a small hardcoded list of
+canned lines (`CompanionVoice.kt`, `TAP_LINES`/`IDLE_LINES`) and the
+device's default TTS voice. Wiring this up to an actual LLM API for live
+generated responses is the natural next step if you want the "real" Riko
+feel — that needs a network call and (for a hosted model) an API key,
+which is a deliberate scope line for this pass.
+
 ## Jiggle physics
 `SpringBoneSystem.kt` reads the VRM spring bone extension straight out of the
 `.vrm` file (supports both VRM 0.x `secondaryAnimation.boneGroups` and VRM 1.0
@@ -101,5 +121,23 @@ File map:
 - `app/src/main/java/com/example/vrmmate/OverlayService.kt` — the floating renderer
 - `app/src/main/java/com/example/vrmmate/SpringBoneSystem.kt` — jiggle physics
 - `app/src/main/java/com/example/vrmmate/ModelImport.kt` — OBJ/STL → GLB conversion
+- `app/src/main/java/com/example/vrmmate/CompanionVoice.kt` — speech bubble + TTS (Riko-inspired)
+
+## CI fix (packaging issue)
+The repo had `.github/workflows/publish.yml` and `label.yml` — these look
+like GitHub's auto-suggested templates from creating a release/PR, not
+something that fits an Android app:
+- There was no committed Gradle wrapper (`gradlew`, `gradle/wrapper/...`),
+  so any `./gradlew ...` step failed immediately with
+  `./gradlew: No such file or directory`. Fixed by committing a real
+  wrapper (pinned to Gradle 8.7, which matches AGP 8.5.0 in
+  `build.gradle.kts`).
+- `publish.yml` ran `./gradlew publish` — a Maven-publish task, which
+  doesn't apply here (this is an Android app, not a library meant to
+  publish to a package registry). Replaced it with a workflow that builds
+  the debug APK and attaches it to the GitHub release instead, which is
+  the thing you'd actually want from a release on this kind of project.
+- `label.yml` referenced a `.github/labeler.yml` config that didn't exist,
+  which would've failed the same way on the next PR. Added a minimal one.
 - `app/build.gradle.kts` — dependencies (Filament)
 - `app/src/main/AndroidManifest.xml` — permissions
