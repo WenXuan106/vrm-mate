@@ -21,8 +21,12 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # No separate Android SDK setup step: GitHub's ubuntu-latest runners
+      # already ship with the Android SDK (recent platforms + build-tools)
+      # preinstalled. The android-actions/setup-android@v3 action tries to
+      # install the long-deprecated "tools" package, which no longer exists
+      # in Google's SDK repository and fails outright — removed rather than
+      # worked around, since it wasn't needed in the first place.
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
