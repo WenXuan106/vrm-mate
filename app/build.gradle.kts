@@ -48,7 +48,7 @@ dependencies {
     // (MToon toon shader, spring-bone physics, VRM humanoid bone map), so the
     // model renders with standard PBR shading and no jiggle physics until you
     // add that yourself.
-    implementation("com.google.android.filament:filament-android:1.51.5")
-    implementation("com.google.android.filament:gltfio-android:1.51.5")
-    implementation("com.google.android.filament:filament-utils-android:1.51.5")
+    implementation("com.google.android.filament:filament-android:1.71.4")
+    implementation("com.google.android.filament:gltfio-android:1.71.4")
+    implementation("com.google.android.filament:filament-utils-android:1.71.4")
 }

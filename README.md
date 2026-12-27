@@ -96,9 +96,11 @@ Known simplifications in this implementation:
   more "plastic 3D" than "anime" until a custom shader is added.
 - **No blink/expression blendshapes wired up yet** — only a translate/scale
   "bounce" reaction is implemented.
-- Filament's exact API can shift between versions; if `1.51.5` fails to
-  resolve or a method signature has moved, check Filament's GitHub releases
-  for the closest current version and swap it into `app/build.gradle.kts`.
+- Filament's exact API can shift between versions; if `1.71.4` fails to
+  resolve or a method signature has moved, check Filament's published
+  Maven Central listing for the closest current version and swap it into
+  `app/build.gradle.kts` (all three `filament-*` artifacts must use the
+  *same* version number — they're released as a matched set).
 
 ## Setup
 1. Open this folder in Android Studio (Koala+ recommended).
