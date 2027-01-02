@@ -13,6 +13,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -51,4 +52,13 @@ dependencies {
     implementation("com.google.android.filament:filament-android:1.71.4")
     implementation("com.google.android.filament:gltfio-android:1.71.4")
     implementation("com.google.android.filament:filament-utils-android:1.71.4")
+
+    // Instrumented-test-only deps, used purely to drive CI screenshot capture
+    // (see app/src/androidTest + .github/workflows/screenshots.yml) — not a
+    // correctness test suite.
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test:rules:1.7.0")
+    androidTestImplementation("androidx.test:core:1.7.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }

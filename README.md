@@ -125,6 +125,32 @@ File map:
 - `app/src/main/java/com/example/vrmmate/ModelImport.kt` — OBJ/STL → GLB conversion
 - `app/src/main/java/com/example/vrmmate/CompanionVoice.kt` — speech bubble + TTS (Riko-inspired)
 
+## App icon
+Added a real launcher icon (`app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
++ `drawable/ic_launcher_foreground.xml`) — a plain vector-drawn purple circle
+with a simple face, no image assets needed. It was simply never added in the
+initial scaffold (left out at the time purely to dodge a missing-resource
+build error). Purely a generic placeholder mark — swap the foreground vector
+and background color for real branding whenever you have it.
+
+## Automated screenshots
+`.github/workflows/screenshots.yml` boots a headless Android emulator in CI
+and runs `app/src/androidTest/.../ScreenshotTest.kt`, which isn't a
+correctness test — it exists purely to capture real on-device screenshots
+automatically instead of by hand: one of the setup screen, one of the
+floating overlay bubble itself (granting the overlay permission non-
+interactively via `adb shell appops set ... SYSTEM_ALERT_WINDOW allow`,
+since there's no way to click through that permission dialog headlessly).
+Runs on every push to `main`, or manually via the Actions tab's "Run
+workflow" button; screenshots land as a downloadable `app-screenshots`
+build artifact on the workflow run.
+
+Known limitation: the floating-mate screenshot uses a plain inline
+placeholder cube (hardcoded OBJ text in the test), not a real VRM
+character, since no sample model ships with the repo — it's there to prove
+the overlay/rendering pipeline actually works on-device, not to show off a
+particular model's look.
+
 ## CI fix (packaging issue)
 The repo had `.github/workflows/publish.yml` and `label.yml` — these look
 like GitHub's auto-suggested templates from creating a release/PR, not
